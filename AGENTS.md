@@ -151,12 +151,9 @@ GitHub Release を作る。仕組みと落ちたときの扱いは `scripts/tagp
 - **版を手で変えない。** 版は `Options.pm` の `our $VERSION` と `META.json` にあり、どちらも
   リリース PR で tagpr が上げる（`.tagpr` の `versionFile`）。`minil release` は使わない
 - **版は 3 つ組（`1.0.1`、`1.1.0`）にする。** 0.x の 3 つ組は数値にすると前の版より小さくなりやすい
-  （0.7.0 は 0.007000 で 0.061 より小さい）。PAUSE はそういう版を索引に載せない。tagpr での最初の
-  リリースを 1.0.0 にし（最初のリリース PR に `tagpr:major`）、以後は 3 つ組のまま上げる
-- `Options.pm` と `META.json` の版は、起点のタグ `v0.61.0` に合わせて `0.61.0` にしてある。tagpr は
-  前のタグの版の文字列を `versionFile` から探して置き換えるため。0.61.0 は CPAN へは出さない
-- `0.061` 以前のタグは Minilla が打った `v` 無しのもの。tagpr は `vX.Y.Z` しか見ないので、0.061 の
-  コミットに起点として `v0.61.0` を annotated で打ってある
+  （0.7.0 は 0.007000 で 0.061 より小さい）。PAUSE はそういう版を索引に載せない
+- `0.061` 以前のタグは Minilla が打った `v` 無しのもの。`v0.61.0` は tagpr の起点として 0.061 の
+  コミットに後から打った annotated のタグで、0.61.0 は CPAN へは出していない
 - **`scripts/tagpr/` を手で編集しない。** 変えるときは kan/tagpr-scripts を直し、
   `git subtree pull -S --prefix=scripts/tagpr https://github.com/kan/tagpr-scripts.git main --squash` で
   取り込む。同じ PR で `tagpr.yml`、`tagpr-label.yml`、`publish.yml` の `uses: kan/tagpr-scripts/...@<SHA>` を、
