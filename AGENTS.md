@@ -30,7 +30,7 @@ docker compose run --rm perl cpm install --with-develop   # cpanfile から依�
 docker compose run --rm perl prove -lr t                  # 全テスト
 docker compose run --rm perl prove -lv t/08_config.t      # 単体テスト（verbose）
 docker compose run --rm perl minil build                  # 生成物の作り直し（下）
-docker compose run --rm perl sh -c 'HARNESS_PERL_SWITCHES=-MDevel::Cover=+ignore,^t/,^local/ prove -lr t && cover'   # カバレッジ
+docker compose run --rm perl sh -c 'cover -delete && HARNESS_PERL_SWITCHES=-MDevel::Cover=+ignore,^t/,^local/ prove -lr t && cover'   # カバレッジ
 ```
 
 - コンテナはホストのユーザー（既定は uid / gid 1000）で動くので、書き出したファイルは root 所有に
