@@ -36,6 +36,25 @@ jobs:
         run: cpanm --notest --installdeps .
       - name: run tests
         run: prove -lr t
+      # The coverage goes to Coveralls (kan/coveralls-perl, as its own master.yml does). The
+      # GITHUB_TOKEN of the workflow is enough to send it; no secret of Coveralls is needed.
+      # The report reads the commit and branch with git, and the checkout belongs to another
+      # user than the container's root.
+      - name: Configure git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: install Devel::Cover::Report::Coveralls
+        run: cpanm --quiet --notest Devel::Cover::Report::Coveralls
+      # The same tests again under Devel::Cover. t/ and local/ (where cpm puts the dependencies
+      # in the development container) are left out, so that only lib/ is measured.
+      - name: run tests under Devel::Cover
+        env:
+          HARNESS_PERL_SWITCHES: -MDevel::Cover=+ignore,^t/,^local/
+        run: prove -lr t
+      # The token only in this step, not where the tests of the pull request run.
+      - name: send the coverage to Coveralls
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: cover -report coveralls
 
   # The oldest Perl the module declares. The dependencies are the latest releases, as `cpanm`
   # gives a user on 5.20; if one of them drops 5.20, this fails without a change here, and the

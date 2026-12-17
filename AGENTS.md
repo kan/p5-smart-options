@@ -30,6 +30,7 @@ docker compose run --rm perl cpm install --with-develop   # cpanfile から依�
 docker compose run --rm perl prove -lr t                  # 全テスト
 docker compose run --rm perl prove -lv t/08_config.t      # 単体テスト（verbose）
 docker compose run --rm perl minil build                  # 生成物の作り直し（下）
+docker compose run --rm perl sh -c 'cover -delete && HARNESS_PERL_SWITCHES=-MDevel::Cover=+ignore,^t/,^local/ prove -lr t && cover'   # カバレッジ
 ```
 
 - コンテナはホストのユーザー（既定は uid / gid 1000）で動くので、書き出したファイルは root 所有に
@@ -40,6 +41,8 @@ docker compose run --rm perl minil build                  # 生成物の作り�
 - 依存は名前付きボリューム `perl-local-5.44` に入る（別の版でビルドした XS モジュールは読み込めない
   ため、版を名前に含める）。repo 直下の `local/` はコンテナの中ではこのボリュームで隠れる
 - 依存の版は固定しない（`cpanfile.snapshot` を置かない）。CI も CPAN の利用者も、その時点の最新を入れる
+- カバレッジは `cover_db/`（`.gitignore` 済み）に書き出される。`^t/` と `^local/` を除外するのは、
+  テストのスクリプトと `local/` に入った依存を計測から外し、`lib/` だけを測るため
 - コンテナの中の `minil build` は `fatal: Could not read from remote repository.` を出す（コンテナから
   GitHub へ ssh で繋がらないため）。終了コードは 0 で、`README.md` と `META.json` は書き出される
 
@@ -89,7 +92,7 @@ docker compose run --rm perl minil build                  # 生成物の作り�
 
 | workflow | 起動 | 内容 |
 | --- | --- | --- |
-| `test.yml` | `master` への push、PR、`workflow_dispatch` | perl 5.44 のテスト（`test`、Docker Hub の `perl:5.44` のコンテナ）、宣言の最低版 5.20 のテスト（`oldest-perl`、actions-setup-perl）、`minil dist` の tarball に `scripts/` が入らないかの確認（`dist`）、`scripts/tagpr/` と呼ぶ SHA の一致の確認（`tagpr-subtree`） |
+| `test.yml` | `master` への push、PR、`workflow_dispatch` | perl 5.44 のテストとカバレッジの Coveralls への送信（`test`、Docker Hub の `perl:5.44` のコンテナ）、宣言の最低版 5.20 のテスト（`oldest-perl`、actions-setup-perl）、`minil dist` の tarball に `scripts/` が入らないかの確認（`dist`）、`scripts/tagpr/` と呼ぶ SHA の一致の確認（`tagpr-subtree`） |
 | `verify-lockfile.yml` | `master` への push、PR | `actions.lock` の検証 |
 | `tagpr.yml` / `tagpr-label.yml` / `publish.yml` | リリース | 下の「バージョンとリリース」 |
 
@@ -103,7 +106,10 @@ docker compose run --rm perl minil build                  # 生成物の作り�
   こちらは tagpr-scripts の中にあり、版はこの repo の `actions.lock` ではなく tagpr-scripts の側で固定される
   （`scripts/tagpr/README.md` の「The CPAN publish workflow」）。
   504 で落ちたら `gh run rerun <run-id> --failed` で再実行する
-- Travis CI、CircleCI、Coveralls は廃止済み
+- カバレッジは `test` ジョブが `Devel::Cover::Report::Coveralls`（kan/coveralls-perl）で Coveralls へ
+  送る。認証は workflow の `GITHUB_TOKEN` で足りるので、Coveralls の repo token は secret に置かない。
+  送れないと `cover -report coveralls` が非 0 で終わり、ジョブが落ちる
+- Travis CI と CircleCI は廃止済み
 
 ## Perl の版を揃える場所
 

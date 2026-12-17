@@ -33,6 +33,7 @@
       },
       "develop" : {
          "requires" : {
+            "Devel::Cover" : "0",
             "Minilla" : "v3.2.0",
             "Pod::Markdown::Github" : "0",
             "Test::CPAN::Meta" : "0",

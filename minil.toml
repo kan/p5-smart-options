@@ -1,5 +1,5 @@
 name = "Smart-Options"
-badges = ["github-actions"]
+badges = ["github-actions", "coveralls"]
 module_maker = "ModuleBuildTiny"
 markdown_maker = "Pod::Markdown::Github"
 # The change log is CHANGELOG.md, written for tagpr (scripts/tagpr/README.md). Without this,

@@ -1,4 +1,4 @@
-[![Actions Status](https://github.com/kan/p5-smart-options/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/kan/p5-smart-options/actions?workflow=test)
+[![Actions Status](https://github.com/kan/p5-smart-options/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/kan/p5-smart-options/actions?workflow=test) [![Coverage Status](https://img.shields.io/coveralls/kan/p5-smart-options/master.svg?style=flat)](https://coveralls.io/r/kan/p5-smart-options?branch=master)
 # NAME
 
 Smart::Options - smart command line options processor
