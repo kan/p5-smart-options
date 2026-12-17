@@ -18,4 +18,7 @@ on 'develop' => sub {
     # v3.2.0: manage_changes in minil.toml (the change log is CHANGELOG.md)
     requires 'Minilla', 'v3.2.0';
     requires 'Pod::Markdown::Github';
+    # The coverage in the development container (AGENTS.md). CI sends it to Coveralls with
+    # Devel::Cover::Report::Coveralls, which test.yml installs.
+    requires 'Devel::Cover';
 };
