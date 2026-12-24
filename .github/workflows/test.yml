@@ -74,18 +74,19 @@ jobs:
       - name: run tests
         run: prove -lr t
 
-  # The tarball that publish.yml uploads, made with the same `minil dist --no-test` as the "Build the
-  # tarball" step of the shared workflow it calls (scripts/tagpr/.github/workflows/publish-cpan.yml),
-  # so that what goes into the distribution is checked before a release. This check is stricter:
-  # it refuses anything under scripts/ (minil.toml keeps all of it out), where the shared workflow
-  # refuses only scripts/tagpr/. Perl 5.44 comes from the perl:5.44 image here and from
-  # actions-setup-perl there.
+  # The tarball that publish.yml uploads, made with the same `minil dist --no-test --skip-prepare` as
+  # the "Build the tarball" step of the shared workflow it calls
+  # (scripts/tagpr/.github/workflows/publish-cpan.yml), so that what goes into the distribution is
+  # checked before a release. The committed README.md, META.json and Build.PL go into it as they are,
+  # so this job also checks that they are up to date. This check is stricter: it refuses anything
+  # under scripts/ (minil.toml keeps all of it out), where the shared workflow refuses only
+  # scripts/tagpr/. Perl 5.44 comes from the perl:5.44 image here and from actions-setup-perl there.
   dist:
     runs-on: ubuntu-latest
     container:
       image: perl:5.44
     steps:
-      # The whole history, as in the shared workflow: Minilla makes x_contributors from `git log`.
+      # The whole history, as in the shared workflow: Minilla reads `git log`.
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
@@ -93,19 +94,25 @@ jobs:
       # The checkout belongs to another user than the container's root, and Minilla runs git.
       - name: Configure git
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      # Only what `minil dist` needs: Minilla, the markdown_maker of minil.toml, and
-      # Module::Build::Tiny for the Build.PL it runs.
+      # Minilla and the markdown_maker of minil.toml, in the versions of scripts/tagpr/minilla.cpanfile
+      # (the release uses the same file; cpanm looks for it from ./scripts/tagpr), and
+      # Module::Build::Tiny for the Build.PL.
       - name: Install Minilla
-        run: cpanm --quiet --notest Minilla Pod::Markdown::Github Module::Build::Tiny
+        run: |
+          cpanm --quiet --notest --with-develop --installdeps --cpanfile minilla.cpanfile ./scripts/tagpr
+          cpanm --quiet --notest Module::Build::Tiny
       - name: Build the tarball
         run: |
-          minil dist --no-test
+          minil dist --no-test --skip-prepare
           files="$(tar tzf Smart-Options-*.tar.gz)"
           printf '%s\n' "$files"
           if printf '%s\n' "$files" | grep -q '^[^/]*/scripts/'; then
             echo "the tarball contains scripts/" >&2
             exit 1
           fi
+      # When this fails, run `minil build` and commit the result.
+      - name: Check the files made by Minilla
+        run: perl scripts/tagpr/verify-minil.pl
 
   # scripts/tagpr/ must be the tagpr-scripts commit that tagpr.yml calls (scripts/tagpr/README.md).
   tagpr-subtree:
